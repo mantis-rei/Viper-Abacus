@@ -1,0 +1,1857 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13110f">
+  <title>Viper Abacus</title>
+  <meta name="description" content="Learn the Japanese abacus and solve strategic bead puzzles across five chapters.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2332271b'/%3E%3Cg fill='none' stroke='%23e9b777' stroke-width='1.35'%3E%3Crect x='4' y='5' width='16' height='14' rx='2'/%3E%3Cpath d='M4 10h16M9 5v14m6-14v14m-8-5h4m2 2h4'/%3E%3C/g%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #13110f;
+      --panel: #1a1714;
+      --text: #f2ebe0;
+      --muted: #b3a79a;
+      --dim: #9c8d7b;
+      --gold: #e9b777;
+      --line: #342c24;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 280px; background: var(--page); color: var(--text); font: 1rem/1.4 var(--sans); }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled, select:disabled { cursor: default; opacity: .5; }
+    button:focus-visible, select:focus-visible, .surface:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .topbar { border-bottom: 1px solid #2c251f; background: #171410; }
+    .topbar-inner {
+      max-width: 1280px;
+      min-height: 68px;
+      margin: auto;
+      padding: 10px 36px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: .79rem; font-weight: 750; letter-spacing: .105em; white-space: nowrap; }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border: 1px solid #584128;
+      border-radius: 9px;
+      color: var(--gold);
+      background: linear-gradient(145deg, #382718, #231b14);
+    }
+    .brand-icon .icon { width: 22px; height: 22px; }
+    .brand span span { display: block; color: var(--dim); font-size: .64rem; letter-spacing: .2em; font-weight: 600; }
+
+    .modes { display: flex; gap: 3px; padding: 4px; border: 1px solid #332b23; border-radius: 10px; background: #100e0c; }
+    .mode {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: .84rem;
+      font-weight: 550;
+    }
+    .mode .icon { width: 16px; height: 16px; }
+    .mode:hover { color: var(--text); background: #201a15; }
+    .mode[aria-pressed="true"] { border-color: #60482f; background: #32261a; color: #f2c88d; }
+
+    .utility {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid #42362a;
+      border-radius: 7px;
+      color: #d6c6b5;
+      background: #1c1814d9;
+      font-size: .81rem;
+      font-weight: 550;
+      white-space: nowrap;
+    }
+    .utility:hover:not(:disabled) { color: var(--text); border-color: #8b6744; background: #2d2218; }
+    .account-tools { display: flex; justify-self: end; gap: 8px; }
+    .sound { padding-inline: 8px; }
+    #sound-text { display: none; }
+
+    main { max-width: 1280px; margin: auto; padding: 28px 36px 22px; }
+    .masthead { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 21px; }
+    .eyebrow, .caption {
+      font: 600 .7rem/1.3 var(--mono);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--gold); margin: 0 0 8px; }
+    .eyebrow::before { content: ""; width: 21px; height: 1px; background: #aa7445; }
+    h1 { margin: 0; font: 400 clamp(3rem, 5vw, 4.6rem)/.98 Georgia, "Times New Roman", serif; letter-spacing: -.062em; }
+    .description { color: var(--muted); margin: 10px 0 0; font-size: .97rem; }
+
+    .readout {
+      min-width: min(345px, 100%);
+      padding: 14px 17px 12px;
+      border: 1px solid #483829;
+      border-radius: 13px;
+      background: radial-gradient(ellipse at 100% 0%, #38271973, transparent 78%), #1b1713d9;
+      box-shadow: inset 0 1px #f3c48a0a;
+    }
+    .readout-head, .stats { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .readout-head { min-height: 20px; }
+    .caption { color: #c8ad8d; }
+    .live-indicator { width: 7px; height: 7px; border-radius: 50%; background: #e8ad62; box-shadow: 0 0 10px #e8ad6266; }
+    .number { margin-top: 3px; color: #ffd39a; font: 500 2.6rem/1.04 var(--mono); letter-spacing: -.065em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .number.compact { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+    .stats { font: 500 .72rem/1.2 var(--mono); color: var(--muted); border-top: 1px solid #493726; margin-top: 9px; padding-top: 8px; }
+    .stats b { color: #f8dbb9; font-weight: 600; }
+    .feedback { color: #ffd299; text-align: end; }
+    .tier {
+      appearance: none;
+      border: 1px solid #584432;
+      border-radius: 5px;
+      color: var(--text);
+      padding: 2px 19px 2px 7px;
+      font-size: .75rem;
+      background: #2e241b no-repeat right 6px center / 8px 5px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='m1 1 3 3 3-3' fill='none' stroke='%23dec1a0'/%3E%3C/svg%3E");
+    }
+    .timer { color: #ffd299; font: 650 .9rem var(--mono); }
+    .timer.urgent { color: #ff9a83; }
+    .timer-track { height: 2px; border-radius: 2px; overflow: hidden; margin-top: 9px; background: #473527; }
+    .timer-fill { height: 100%; width: 100%; transform-origin: left; background: #e7b371; }
+    .start {
+      padding: 6px 11px;
+      border: 1px solid #d6a365;
+      background: #e9b777;
+      border-radius: 6px;
+      color: #23170e;
+      font-size: .8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .start:hover:not(:disabled) { background: #fbd198; }
+    .prompt-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .instrument { overflow: hidden; border: 1px solid #3b3026; border-radius: 16px; background: #1a1612; box-shadow: 0 16px 60px #08060572; }
+    .stage {
+      isolation: isolate;
+      position: relative;
+      height: clamp(375px, calc(100svh - 350px), 580px);
+      background:
+        radial-gradient(ellipse at 50% 46%, #493424 0%, #2d2219 39%, #1a1612 75%),
+        #1a1612;
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      opacity: .25;
+      background-image: radial-gradient(#b69067 0.7px, transparent 0.7px);
+      background-size: 19px 19px;
+      mask-image: radial-gradient(ellipse at center, transparent 15%, #000 80%);
+      pointer-events: none;
+    }
+    .surface { position: absolute; z-index: 0; inset: 0; }
+    .surface:focus-visible { outline-offset: -5px; border-radius: 15px 15px 0 0; }
+    .surface canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    .surface canvas:active { cursor: grabbing; }
+    .stage-top { pointer-events: none; position: absolute; z-index: 1; top: 16px; inset-inline: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stage-top button { pointer-events: auto; }
+    .stage-name { display: flex; align-items: center; gap: 8px; color: #c5ad95; }
+    .stage-name .icon { width: 15px; height: 15px; color: #d8a574; }
+
+    .places { inset: 0; pointer-events: none; position: absolute; }
+    .place {
+      left: 0;
+      top: 0;
+      position: absolute;
+      min-width: 26px;
+      text-align: center;
+      color: #c1a990;
+      font: 500 clamp(.62rem, 1.2vw, .77rem)/1 var(--mono);
+      transform: translate(-50%, 0);
+    }
+    .place.group { color: #f1c894; }
+    .place::before { content: ""; display: block; width: 1px; height: 6px; margin: 0 auto 6px; background: #ae88637a; }
+    .place.group::before { background: #d9a872; }
+    .place.focused { color: #ffdcaa; text-decoration: underline; text-underline-offset: 4px; }
+    .stage-message {
+      inset: 22% 10%;
+      position: absolute;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      color: var(--muted);
+      white-space: pre-line;
+      pointer-events: none;
+    }
+
+    .instrument-footer {
+      min-height: 62px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 17px;
+      border-top: 1px solid #382d23;
+      background: #1d1813;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 9px 21px; color: var(--muted); font-size: .8rem; }
+    .controls span { display: inline-flex; align-items: center; gap: 7px; }
+    .controls .icon { color: #c69665; width: 16px; height: 16px; }
+    .clear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #271b11;
+      padding: 8px 10px 8px 12px;
+      border: 1px solid #f1ca91;
+      border-radius: 8px;
+      background: #e9b777;
+      white-space: nowrap;
+      font-size: .84rem;
+      font-weight: 700;
+    }
+    .clear:hover:not(:disabled) { background: #ffd398; }
+    kbd { font: 550 .68rem var(--mono); }
+    .clear kbd { margin-left: 4px; color: #4d3420; border: 1px solid #92674377; border-radius: 4px; padding: 2px 4px; background: #f2cb927f; }
+    .legend { margin-top: 14px; display: flex; align-items: center; gap: 10px 23px; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .bead-symbol { width: 12px; height: 12px; background: #b67543; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    .bead-symbol.heaven { background: #e8b577; }
+    .legend-value { color: #e7c49d; font-family: var(--mono); }
+    .key-hint { margin-left: auto; color: #a99888; }
+    .key-hint kbd { color: #d7b799; }
+    .campaign-card { width: min(392px, 100%); }
+    .campaign-clue { color: #e3c9aa; margin: 6px 0 0; font-size: .88rem; max-width: 44ch; }
+    .campaign-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 7px; }
+    .campaign-actions button { min-height: 38px; }
+    .next-action { background: #e9b777; color: #271b11; border-color: #f1ca91; font-weight: 700; }
+    .next-action:hover:not(:disabled) { background: #ffd398; color: #271b11; }
+    .place.locked { opacity: .44; }
+    .place.locked::before { background: #7f6a56; }
+    .progress-track { height: 3px; margin-top: 10px; border-radius: 3px; background: #473527; overflow: hidden; }
+    .progress-fill { height: 100%; background: #e7b371; width: 0; }
+    dialog {
+      width: min(620px, calc(100% - 24px));
+      max-height: min(700px, calc(100dvh - 28px));
+      overflow: auto;
+      padding: 22px;
+      color: var(--text);
+      background: #211a14;
+      border: 1px solid #624936;
+      border-radius: 15px;
+      box-shadow: 0 24px 90px #000a;
+    }
+    dialog::backdrop { background: #090704c9; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .dialog-header h2 { font: 400 clamp(1.55rem, 5vw, 2rem)/1.15 Georgia, serif; margin: 0; }
+    .dialog-copy { color: var(--muted); font-size: .91rem; margin: 10px 0 17px; }
+    .chapter { padding: 10px 0 14px; border-top: 1px solid #48382a; }
+    .chapter h3 { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; margin: 0 0 9px; }
+    .chapter h3 span { font: .75rem var(--mono); color: #dcb792; }
+    .level-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .level-button { justify-content: start; text-align: left; white-space: normal; min-height: 40px; }
+    .level-button .level-index { color: #d8a574; font: .72rem var(--mono); flex: none; }
+    .level-button[aria-current="step"] { border-color: #d8a574; }
+    .level-button .level-state { margin-left: auto; font-size: .68rem; color: #dcb792; }
+    .player-code {
+      display: block;
+      background: #15110e;
+      border: 1px solid #544031;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 9px;
+      font: .94rem/1.5 var(--mono);
+      color: #ffd299;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+    .player-form { margin-top: 17px; display: grid; gap: 8px; }
+    .player-form label { font-size: .89rem; }
+    .player-form input {
+      min-width: 0;
+      color: var(--text);
+      padding: 9px 10px;
+      background: #15110e;
+      border: 1px solid #624936;
+      border-radius: 6px;
+      font: .85rem var(--mono);
+    }
+    .player-form .utility { justify-self: start; }
+    .player-status { min-height: 1.3em; margin: 10px 0 0; color: #e5bf99; font-size: .84rem; }
+
+    @media (max-width: 750px) {
+      .topbar-inner { padding-inline: 19px; gap: 12px; grid-template-columns: 1fr 1fr; }
+      .modes { order: 1; grid-column: 1 / -1; }
+      .mode { flex: 1; }
+      .mode { gap: 5px; padding-inline: 8px; }
+      main { padding-inline: 18px; }
+      .readout { min-width: min(275px, 50%); }
+      .stage { height: clamp(320px, 56vw, 445px); }
+    }
+
+    @media (max-width: 540px) {
+      .topbar-inner { grid-template-columns: 1fr 1fr; padding: 10px 14px; gap: 10px; }
+      .modes { order: 1; grid-column: 1 / -1; justify-content: stretch; }
+      .mode { flex: 1; padding-inline: 4px; font-size: .72rem; }
+      .mode .icon { display: none; }
+      .sound { min-width: 0; }
+      main { padding: 21px 12px; }
+      .masthead { display: grid; align-items: start; gap: 13px; margin-bottom: 14px; }
+      .eyebrow { margin-bottom: 6px; }
+      h1 { font-size: clamp(2.9rem, 12vw, 4rem); }
+      .description { margin-top: 7px; font-size: .86rem; }
+      .readout { width: 100%; min-width: 0; padding: 9px 12px; }
+      .number { font-size: 2.05rem; }
+      .stage { height: clamp(230px, 66vw, 330px); }
+      .stage-top { top: 9px; inset-inline: 10px; }
+      .stage-name { letter-spacing: .09em; }
+      .stage-top .utility { padding: 5px 7px; font-size: .73rem; }
+      .stage-top .icon { width: 13px; height: 13px; }
+      .instrument-footer { padding: 9px; gap: 5px; }
+      .controls { font-size: .72rem; gap: 4px; }
+      .controls span { gap: 5px; }
+      .controls .icon { width: 13px; height: 13px; }
+      .clear { padding: 7px; font-size: .73rem; min-height: 38px; gap: 5px; }
+      .clear .icon { width: 14px; height: 14px; }
+      .clear kbd, .key-hint { display: none; }
+      .legend { margin-top: 12px; font-size: .75rem; gap: 9px 15px; }
+      .campaign-card { width: 100%; }
+      .campaign-actions { gap: 4px; }
+      .campaign-actions .utility { padding-inline: 6px; font-size: .73rem; }
+      .level-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 365px) {
+      .modes { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="i-soroban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 5v4m8-4v4M8 11v8m8-8v8M6.5 14h3m5 2h3"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13.5 2-8 12h6l-1 8 8-12h-6l1-8Z"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m2.5-8.5a7.7 7.7 0 0 1 0 11"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 5 5 5m0-5-5 5"/></symbol>
+      <symbol id="i-view" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4"/><path d="m12 8 4 4-4 4-4-4 4-4Z"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 6.5M4 5v6h6"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-4.8-2.4L4 14.5a1.6 1.6 0 0 1 2.4-2.1L8 14"/></symbol>
+      <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(-30 12 12)"/></symbol>
+      <symbol id="i-campaign" viewBox="0 0 24 24"><path d="M5 20V4m0 1h14l-3 4 3 4H5"/></symbol>
+      <symbol id="i-player" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol>
+    </defs>
+  </svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-soroban"/></svg></span>
+        <span>VIPER <span>ABACUS</span></span>
+      </div>
+      <nav class="modes" aria-label="Game mode">
+        <button type="button" class="mode" data-mode="campaign" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-campaign"/></svg>Campaign</button>
+        <button type="button" class="mode" data-mode="free" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Free Play</button>
+        <button type="button" class="mode" data-mode="challenge" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Target Challenge</button>
+        <button type="button" class="mode" data-mode="blitz" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>Speed Blitz</button>
+      </nav>
+      <div class="account-tools">
+        <button type="button" class="utility" id="player-open"><svg class="icon" aria-hidden="true"><use href="#i-player"/></svg>Player code</button>
+        <button type="button" class="utility sound" id="sound" aria-label="Sound" title="Sound on" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-sound"/></svg><span id="sound-text">Sound on</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">The Japanese abacus</p>
+        <h1>Viper Abacus</h1>
+        <p class="description" id="description">Learn the beads, then plan your way through the puzzles.</p>
+      </div>
+      <section class="readout campaign-card" id="campaign-card" aria-label="Current level">
+        <div class="readout-head">
+          <span class="caption" id="level-label">Tutorial · 1 of 6</span>
+          <button type="button" class="utility" id="levels-open">Levels</button>
+        </div>
+        <div class="number compact" id="level-title">The first bead</div>
+        <p class="campaign-clue" id="level-clue">Move one earth bead toward the bar on the rightmost rod.</p>
+        <div class="stats">
+          <span>Board <b id="level-value">0</b></span>
+          <span id="level-moves"></span>
+          <span class="feedback" id="level-feedback" role="status"></span>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="campaign-progress"></div></div>
+      </section>
+      <section class="readout" id="mode-readout" aria-label="Game readout" hidden>
+        <div class="readout-head">
+          <span class="caption" id="readout-label">Live value</span>
+          <span class="live-indicator" id="live-indicator" aria-hidden="true"></span>
+          <select class="tier" id="tier" aria-label="Challenge difficulty" hidden>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <span class="timer" id="timer" role="timer" hidden>1:00</span>
+        </div>
+        <div class="prompt-line">
+          <div class="number" id="readout" role="status" aria-atomic="true">0</div>
+          <button class="start" type="button" id="start" disabled hidden>Start blitz</button>
+        </div>
+        <div class="timer-track" id="timer-track" aria-hidden="true" hidden><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="stats" id="stats" hidden>
+          <span>Score <b id="score">0</b></span>
+          <span>Streak <b id="streak">0</b></span>
+          <span class="feedback" id="feedback" role="status"></span>
+        </div>
+      </section>
+    </header>
+
+    <section class="instrument" aria-label="Interactive abacus">
+      <div class="stage" id="stage">
+        <div class="surface" id="surface" tabindex="0" role="group" aria-label="Soroban beads" aria-describedby="keyboard-help"></div>
+        <span id="keyboard-help" class="sr-only">Use the left and right arrow keys to select a rod. Press a number key to set its digit. Press Space to clear the board or retry the level, and Enter to check a campaign answer.</span>
+        <div class="stage-top">
+          <span class="caption stage-name"><svg class="icon" aria-hidden="true"><use href="#i-soroban"/></svg>9 rods</span>
+          <button type="button" class="utility" id="camera-reset" disabled><svg class="icon" aria-hidden="true"><use href="#i-view"/></svg>Reset view</button>
+        </div>
+        <div class="places" id="places" aria-hidden="true" hidden></div>
+        <div class="stage-message" id="stage-message" role="status">Preparing the abacus…</div>
+      </div>
+      <div class="instrument-footer">
+        <div class="controls">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg>Tap or drag beads</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg>Drag background to tilt</span>
+        </div>
+        <div class="campaign-actions" id="campaign-actions">
+          <button class="utility" type="button" id="level-retry" aria-keyshortcuts="Space" disabled>Retry</button>
+          <button class="utility" type="button" id="level-undo" disabled>Undo</button>
+          <button class="utility next-action" type="button" id="level-check" hidden disabled>Check</button>
+          <button class="utility next-action" type="button" id="level-next" hidden>Next</button>
+        </div>
+        <button class="clear" type="button" id="clear" aria-keyshortcuts="Space" disabled hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Clear beads <kbd>Space</kbd>
+        </button>
+      </div>
+    </section>
+
+    <div class="legend" aria-label="Bead values and keyboard controls">
+      <span class="legend-item"><i class="bead-symbol heaven" aria-hidden="true"></i>Heaven bead <span class="legend-value">5</span></span>
+      <span class="legend-item"><i class="bead-symbol" aria-hidden="true"></i>Earth bead <span class="legend-value">1</span></span>
+      <span class="key-hint"><kbd>←</kbd> <kbd>→</kbd> Select rod &nbsp; <kbd>0–9</kbd> Set digit</span>
+    </div>
+  </main>
+
+  <dialog id="levels-dialog" aria-labelledby="levels-title">
+    <div class="dialog-header">
+      <h2 id="levels-title">Campaign levels</h2>
+      <form method="dialog"><button class="utility" type="submit">Close</button></form>
+    </div>
+    <p class="dialog-copy" id="map-progress"></p>
+    <div id="level-map"></div>
+  </dialog>
+  <dialog id="player-dialog" aria-labelledby="player-title">
+    <div class="dialog-header">
+      <h2 id="player-title">Player code</h2>
+      <form method="dialog"><button class="utility" type="submit">Close</button></form>
+    </div>
+    <p class="dialog-copy">Keep this code to resume your campaign. Anyone with the code can open this save.</p>
+    <output class="player-code" id="player-code"></output>
+    <button class="utility" type="button" id="player-copy">Copy code</button>
+    <button class="utility" type="button" id="player-new">New player</button>
+    <form class="player-form" id="player-form">
+      <label for="player-input">Load a player code</label>
+      <input id="player-input" required placeholder="SBN-XXXXXX-XXXXXX-XXXXXX-XXXXXX" maxlength="35" autocomplete="off" spellcheck="false">
+      <button class="utility" type="submit" id="player-load">Load progress</button>
+    </form>
+    <p class="player-status" id="player-status" role="status"></p>
+  </dialog>
+
+  <script type="module">
+    const ui = Object.fromEntries(Array.from(document.querySelectorAll("[id]"), element => [element.id, element]));
+    const modes = document.querySelectorAll("[data-mode]");
+    const formatter = new Intl.NumberFormat("en-US");
+    const descriptions = {
+      campaign: "Learn the beads, then plan your way through the puzzles.",
+      free: "Move beads toward the bar to add their value.",
+      challenge: "Match the target on the abacus to build your streak.",
+      blitz: "Match numbers and solve mental math before time runs out."
+    };
+    const tiers = {
+      easy: { min: 1, max: 99, points: 10 },
+      medium: { min: 100, max: 9_999, points: 20 },
+      hard: { min: 10_000, max: 999_999, points: 30 }
+    };
+    const game = { mode: "campaign", target: null, prompt: "60 s", score: 0, streak: 0, phase: "ready", deadline: 0 };
+    let board;
+    let clock = 0;
+
+    const chapters = [
+      { title: "Tutorial", levels: [
+        { name: "The first bead", goal: 1, clue: "Tap the topmost earth bead on the rightmost rod. One bead touching the bar is worth 1.", columns: [0] },
+        { name: "Push the stack", goal: 4, clue: "Tap or drag the bottom earth bead up. It pushes all four earth beads toward the bar.", columns: [0] },
+        { name: "The heaven bead", goal: 5, clue: "Move the upper bead down to the bar. That one bead is worth 5 on the rightmost rod.", columns: [0] },
+        { name: "Build an eight", start: 5, goal: 8, clue: "The heaven bead already gives you 5. Push three earth beads up to make 8.", columns: [0] },
+        { name: "Meet the tens", goal: 20, clue: "Each earth bead on the second rod from the right is worth 10. Move two to the bar.", columns: [0, 1] },
+        { name: "Read two rods", start: 20, goal: 27, clue: "Keep 20 on the tens rod. Add 7 on the ones rod using one heaven bead and two earth beads.", columns: [0, 1] }
+      ] },
+      { title: "Mental math", levels: [
+        ["Cross ten", 7, "+ 6", 13], ["Borrow one ten", 16, "− 8", 8],
+        ["Make a friendly number", 28, "+ 17", 45], ["Regroup the difference", 62, "− 27", 35],
+        ["Break a hundred", 95, "+ 38", 133], ["Borrow across zeros", 300, "− 146", 154],
+        ["Multiply in parts", 24, "× 6", 144], ["Divide evenly", 432, "÷ 9", 48]
+      ].map(([name, start, operation, goal]) => ({
+        name, start, goal, clue: "Start from " + formatter.format(start) + ". Apply " + operation + " and check the result."
+      })) },
+      { title: "Move limits", levels: [
+        { name: "Trade four for five", start: 4, goal: 5, limit: 2, columns: [0] },
+        { name: "Two moves to zero", start: 9, goal: 0, limit: 2, columns: [0] },
+        { name: "Carry and clear", start: 47, goal: 50, limit: 4, columns: [0, 1] },
+        { name: "Change three places", start: 156, goal: 204, limit: 4 },
+        { name: "Plan the turn", start: 370, goal: 415, limit: 4 },
+        { name: "The thousand carry", start: 999, goal: 1000, limit: 7 },
+        { name: "Repeat the pattern", start: 1414, goal: 2929, limit: 4 },
+        { name: "Swap both decks", start: 88888, goal: 44444, limit: 10 }
+      ] },
+      { title: "Logic clues", levels: [
+        { name: "The even clue", goal: 26, clue: "Find the even number between 20 and 30 whose digits add to 8." },
+        { name: "Twice the ones", goal: 63, clue: "Find the two-digit number whose tens digit is twice its ones digit and is exactly 3 greater." },
+        { name: "A multiple of nine", goal: 54, clue: "Between 40 and 70, find a multiple of 9 whose tens digit is exactly 1 greater than its ones digit." },
+        { name: "Mirror digits", goal: 353, clue: "Find the three-digit number that reads the same backward, has a middle digit of 5, and has digits that add to 11." },
+        { name: "Consecutive climb", goal: 456, clue: "Find the three-digit multiple of 4 whose digits are consecutive and increase from left to right." },
+        { name: "The middle sum", goal: 693, clue: "In a three-digit number, the hundreds digit is twice the ones digit. The tens digit is the sum of the other two. All digits add to 18." },
+        { name: "Four digits, one place", goal: 5270, clue: "Use 0, 2, 5, and 7 once each. The number is between 5,000 and 6,000, divisible by 5, and has 7 in the tens place." },
+        { name: "The largest multiple", goal: 4128, clue: "Use 1, 2, 4, and 8 exactly once each to make the largest number divisible by 8." }
+      ] },
+      { title: "Relays", levels: [
+        ["Pass the result", 8, [["+ 4", 12], ["− 3", 9]]],
+        ["Over and under", 24, [["+ 6", 30], ["− 13", 17]]],
+        ["Double, divide, add", 45, [["× 2", 90], ["÷ 6", 15], ["+ 7", 22]]],
+        ["Keep the carry", 98, [["+ 7", 105], ["× 2", 210], ["− 21", 189]]],
+        ["Round and split", 125, [["− 25", 100], ["× 4", 400], ["÷ 8", 50]]],
+        ["Three-digit relay", 372, [["+ 33", 405], ["− 45", 360], ["× 2", 720]]],
+        ["Past one thousand", 999, [["+ 1", 1000], ["− 125", 875], ["× 2", 1750]]],
+        ["The final relay", 1440, [["÷ 6", 240], ["+ 19", 259], ["× 2", 518], ["− 68", 450]]]
+      ].map(([name, start, steps]) => ({ name, start, steps })) }
+    ];
+    const levels = chapters.flatMap((chapter, chapterIndex) => chapter.levels.map((level, position) => ({
+      ...level, chapterIndex, tutorial: chapterIndex === 0, position, chapter: chapter.title, chapterSize: chapter.levels.length
+    })));
+    const codePattern = /^[0-9A-F]{24}$/;
+    const activeKey = "soroban:active-player";
+    const profileKey = code => "soroban:progress:" + code;
+
+    function readLocal(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+
+    function writeLocal(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
+
+    function parseCode(text) {
+      const code = text.trim().toUpperCase().replace(/^SBN[- ]/, "").replace(/[-\s]/g, "");
+      return codePattern.test(code) ? code : null;
+    }
+
+    function newCode() {
+      return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function formatCode(code) {
+      return "SBN-" + code.match(/.{6}/g).join("-");
+    }
+
+    function mergeProgress(...records) {
+      const merged = {};
+      for (const record of records) {
+        for (let index = 0; index < levels.length; index++) {
+          const moves = record?.[index];
+          if (Number.isInteger(moves) && moves >= 1 && moves <= 9999) {
+            merged[index] = Math.min(merged[index] ?? moves, moves);
+          }
+        }
+      }
+      return merged;
+    }
+
+    function cachedProgress(code) {
+      const saved = readLocal(profileKey(code));
+      if (!saved) return null;
+      try { return mergeProgress(JSON.parse(saved)); } catch { return null; }
+    }
+
+    let playerCode = parseCode(readLocal(activeKey) ?? "") ?? newCode();
+    let progress = cachedProgress(playerCode) ?? {};
+    let syncMessage = "";
+    let syncTicket = 0;
+    let levelIndex = 0;
+    let attempt;
+
+    function cacheActivePlayer() {
+      const activeSaved = writeLocal(activeKey, playerCode);
+      const progressSaved = writeLocal(profileKey(playerCode), JSON.stringify(progress));
+      return activeSaved && progressSaved;
+    }
+
+    function firstOpenLevel() {
+      const unfinished = levels.findIndex((_, index) => !Object.hasOwn(progress, index));
+      return unfinished < 0 ? levels.length - 1 : unfinished;
+    }
+
+    function activeLevel() { return levels[levelIndex]; }
+
+    async function requestProgress(code, record) {
+      if (!["http:", "https:"].includes(location.protocol)) throw new Error("Cloud save unavailable");
+      const response = await fetch(new URL("/api/progress", location.origin), {
+        method: record ? "POST" : "GET",
+        headers: { Authorization: "Bearer " + code, ...(record ? { "Content-Type": "application/json" } : {}) },
+        body: record ? JSON.stringify(record) : undefined,
+        signal: AbortSignal.timeout(6000),
+        cache: "no-store"
+      });
+      if (!record && response.status === 404) return null;
+      if (!response.ok) throw new Error("Cloud save unavailable");
+      const data = await response.json();
+      return mergeProgress(data.progress);
+    }
+
+    function renderPlayerStatus(message) {
+      syncMessage = message;
+      ui["player-status"].textContent = message;
+    }
+
+    async function syncActivePlayer(resume = false) {
+      const code = playerCode;
+      const ticket = ++syncTicket;
+      const openingAttempt = attempt;
+      const locallySaved = cacheActivePlayer();
+      try {
+        const remote = await requestProgress(code, progress);
+        if (code !== playerCode) return false;
+        progress = mergeProgress(progress, remote, cachedProgress(code));
+        cacheActivePlayer();
+        if (ticket === syncTicket) renderPlayerStatus("Cloud saved. Use this code on another device.");
+        if (resume && game.mode === "campaign" && attempt === openingAttempt && attempt.moves === 0 && levelIndex !== firstOpenLevel()) {
+          startLevel(firstOpenLevel());
+        }
+        showCampaignProgress();
+        return true;
+      } catch {
+        if (code === playerCode && ticket === syncTicket) {
+          renderPlayerStatus(locallySaved ? "Saved in this browser. Cloud sync is unavailable right now." : "Save unavailable. Keep this page open and try again.");
+        }
+        return false;
+      }
+    }
+
+    function switchPlayer(code, record) {
+      syncTicket++;
+      playerCode = code;
+      progress = mergeProgress(record, cachedProgress(code));
+      cacheActivePlayer();
+      ui["player-code"].textContent = formatCode(code);
+      ui["player-input"].value = "";
+      levelIndex = firstOpenLevel();
+      if (game.mode !== "campaign") selectMode("campaign");
+      else startLevel(levelIndex);
+    }
+
+    function showCampaignProgress() {
+      const count = Object.keys(progress).length;
+      ui["campaign-progress"].style.width = (100 * count / levels.length) + "%";
+      ui["map-progress"].textContent = count + " of " + levels.length + " levels complete. Finish a level to unlock the next.";
+    }
+
+    function renderLevelMap() {
+      showCampaignProgress();
+      const unlocked = firstOpenLevel();
+      let index = 0;
+      ui["level-map"].replaceChildren();
+      for (const chapter of chapters) {
+        const section = document.createElement("section");
+        section.className = "chapter";
+        const title = document.createElement("h3");
+        title.textContent = chapter.title;
+        const total = document.createElement("span");
+        const completed = chapter.levels.filter((_, offset) => Object.hasOwn(progress, index + offset)).length;
+        total.textContent = completed + " / " + chapter.levels.length;
+        title.append(total);
+        const grid = document.createElement("div");
+        grid.className = "level-grid";
+        for (const level of chapter.levels) {
+          const selected = index++;
+          const best = progress[selected];
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "utility level-button";
+          button.disabled = selected > unlocked && best === undefined;
+          if (selected === levelIndex) button.setAttribute("aria-current", "step");
+          const label = document.createElement("span");
+          label.className = "level-index";
+          label.textContent = String(selected + 1).padStart(2, "0");
+          const state = document.createElement("span");
+          state.className = "level-state";
+          state.textContent = best !== undefined ? "✓ " + best : button.disabled ? "Locked" : "";
+          if (best !== undefined) state.setAttribute("aria-label", "Completed in " + best + " moves");
+          button.append(label, level.name, state);
+          button.addEventListener("click", () => {
+            ui["levels-dialog"].close();
+            startLevel(selected);
+          });
+          grid.append(button);
+        }
+        section.append(title, grid);
+        ui["level-map"].append(section);
+      }
+    }
+
+    function moveCost(before, after) {
+      let cost = 0;
+      for (let column = 0; column < 9; column++) {
+        const previous = before % 10;
+        const next = after % 10;
+        if ((previous >= 5) !== (next >= 5)) cost++;
+        if (previous % 5 !== next % 5) cost++;
+        before = Math.floor(before / 10);
+        after = Math.floor(after / 10);
+      }
+      return cost;
+    }
+
+    function levelGoal(level) {
+      return level.steps ? level.steps[attempt.step][1] : level.goal;
+    }
+
+    function levelClue(level) {
+      if (level.steps) {
+        const [operation] = level.steps[attempt.step];
+        const from = attempt.step === 0 ? level.start : level.steps[attempt.step - 1][1];
+        return "Step " + (attempt.step + 1) + " of " + level.steps.length + ". Apply " + operation.trim() + " to " + formatter.format(from) + ".";
+      }
+      if (level.limit) {
+        return "Make " + formatter.format(level.goal) + " from " + formatter.format(level.start) + " in " + level.limit + " moves or fewer. Each changed bead group counts as one move.";
+      }
+      return level.clue;
+    }
+
+    function showLevel() {
+      const level = activeLevel();
+      ui["level-label"].textContent = level.chapter + " · " + (level.position + 1) + " of " + level.chapterSize;
+      ui["level-title"].textContent = level.name;
+      ui["level-clue"].textContent = levelClue(level);
+      ui["level-value"].textContent = formatter.format(attempt.value);
+      ui["level-moves"].textContent = level.limit ? attempt.moves + " / " + level.limit + " moves" : attempt.moves + (attempt.moves === 1 ? " move" : " moves");
+      ui["level-undo"].disabled = !board || attempt.complete || attempt.history.length === 0;
+      ui["level-retry"].disabled = !board;
+      ui["level-check"].hidden = level.tutorial || attempt.complete;
+      ui["level-check"].disabled = !board;
+      ui["level-next"].hidden = !attempt.complete;
+      ui["level-next"].textContent = levelIndex === levels.length - 1 ? "View levels" : "Next level";
+      board?.setAvailablePlaces(level.columns);
+      showCampaignProgress();
+    }
+
+    function startLevel(index) {
+      levelIndex = index;
+      const start = activeLevel().start ?? 0;
+      attempt = { value: start, moves: 0, history: [], step: 0, complete: false };
+      ui["level-feedback"].textContent = "";
+      board?.setValue(start);
+      showLevel();
+    }
+
+    function allowChange(column) {
+      if (game.mode !== "campaign") return true;
+      if (attempt.complete) {
+        ui["level-feedback"].textContent = "Choose Next level or Retry.";
+        return false;
+      }
+      if (activeLevel().columns && !activeLevel().columns.includes(8 - column)) {
+        ui["level-feedback"].textContent = "Use the highlighted rods.";
+        return false;
+      }
+      return true;
+    }
+
+    function campaignValueChanged(value) {
+      if (attempt.value === value) return;
+      const cost = moveCost(attempt.value, value);
+      attempt.history.push({ value: attempt.value, cost });
+      attempt.moves += cost;
+      attempt.value = value;
+      ui["level-feedback"].textContent = "";
+      showLevel();
+      if (activeLevel().tutorial && value === levelGoal(activeLevel())) checkLevel();
+    }
+
+    function undoMove() {
+      if (!attempt || attempt.complete) return;
+      const entry = attempt.history.pop();
+      if (!entry) return;
+      attempt.value = entry.value;
+      attempt.moves -= entry.cost;
+      board.setValue(entry.value);
+      ui["level-feedback"].textContent = "Move undone";
+      showLevel();
+    }
+
+    function checkLevel() {
+      if (!board || game.mode !== "campaign" || attempt.complete) return;
+      const level = activeLevel();
+      if (level.limit && attempt.moves > level.limit) {
+        ui["level-feedback"].textContent = "Over the move limit. Undo or retry.";
+        return;
+      }
+      if (attempt.value !== levelGoal(level)) {
+        ui["level-feedback"].textContent = level.limit ? "Keep aiming for " + formatter.format(level.goal) + "." : "Check the clue and try again.";
+        return;
+      }
+      if (level.steps && attempt.step + 1 < level.steps.length) {
+        attempt.step++;
+        attempt.history.length = 0;
+        showLevel();
+        ui["level-feedback"].textContent = "Step solved";
+        return;
+      }
+
+      attempt.complete = true;
+      const best = progress[levelIndex];
+      if (best === undefined || attempt.moves < best) {
+        progress = mergeProgress(progress, cachedProgress(playerCode), { [levelIndex]: Math.min(attempt.moves, 9999) });
+        void syncActivePlayer();
+      }
+      ui["level-feedback"].textContent = levelIndex === levels.length - 1 ? "Campaign complete!" : "Level solved";
+      showLevel();
+    }
+
+    ui["levels-open"].addEventListener("click", () => {
+      renderLevelMap();
+      ui["levels-dialog"].showModal();
+    });
+    ui["level-retry"].addEventListener("click", () => startLevel(levelIndex));
+    ui["level-undo"].addEventListener("click", undoMove);
+    ui["level-check"].addEventListener("click", checkLevel);
+    ui["level-next"].addEventListener("click", () => {
+      if (levelIndex < levels.length - 1) {
+        startLevel(levelIndex + 1);
+        ui.surface.focus();
+      } else {
+        renderLevelMap();
+        ui["levels-dialog"].showModal();
+      }
+    });
+
+    ui["player-open"].addEventListener("click", () => {
+      ui["player-code"].textContent = formatCode(playerCode);
+      ui["player-status"].textContent = syncMessage || "Progress saves automatically when you finish a level.";
+      ui["player-dialog"].showModal();
+    });
+    ui["player-new"].addEventListener("click", () => {
+      switchPlayer(newCode(), {});
+      renderPlayerStatus("New player ready. Keep the previous code to return to that save.");
+    });
+    ui["player-copy"].addEventListener("click", async () => {
+      const code = playerCode;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(formatCode(code));
+        copied = true;
+      } catch { /* The visible code can be selected and copied manually. */ }
+      if (code !== playerCode) return;
+      const synced = await syncActivePlayer();
+      if (code !== playerCode) return;
+      if (copied && synced) renderPlayerStatus("Code copied. Cloud save is ready.");
+      else if (!copied) renderPlayerStatus("Select the code above to copy it. " + syncMessage);
+    });
+    ui["player-form"].addEventListener("submit", async event => {
+      event.preventDefault();
+      const code = parseCode(ui["player-input"].value);
+      if (!code) {
+        renderPlayerStatus("Enter a valid SBN player code.");
+        return;
+      }
+      const local = cachedProgress(code);
+      let remote;
+      const originalCode = playerCode;
+      ui["player-load"].disabled = true;
+      renderPlayerStatus("Loading progress…");
+      try {
+        remote = await requestProgress(code);
+      } catch {
+        if (!local && originalCode === playerCode) renderPlayerStatus("Cloud sync is unavailable, and this code has no save in this browser.");
+      } finally {
+        ui["player-load"].disabled = false;
+      }
+      if (originalCode !== playerCode) return;
+      if (!local && !remote) {
+        if (remote === null) renderPlayerStatus("No saved player matches that code.");
+        return;
+      }
+      switchPlayer(code, mergeProgress(local, remote));
+      renderPlayerStatus(remote ? "Cloud progress loaded." : "Progress loaded from this browser.");
+      if (local) void syncActivePlayer();
+    });
+
+    window.addEventListener("online", () => {
+      if (Object.keys(progress).length) void syncActivePlayer();
+    });
+
+    function randomInt(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function nextTarget(min, max, exclude) {
+      if (exclude < min || exclude > max || exclude === null) return randomInt(min, max);
+      const value = randomInt(min, max - 1);
+      return value >= exclude ? value + 1 : value;
+    }
+
+    function setReadout(text) {
+      if (ui.readout.textContent !== text) ui.readout.textContent = text;
+      ui.readout.classList.toggle("compact", text.length >= 10);
+    }
+
+    function showStats() {
+      ui.score.textContent = formatter.format(game.score);
+      ui.streak.textContent = game.streak;
+    }
+
+    function showPrompt() {
+      if (game.mode === "free") setReadout(formatter.format(board?.value() ?? 0));
+      if (game.mode === "challenge") setReadout(formatter.format(game.target));
+      if (game.mode === "blitz") setReadout(game.prompt);
+    }
+
+    function showClock(remaining) {
+      const seconds = Math.ceil(remaining / 1000);
+      const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      if (ui.timer.textContent !== text) ui.timer.textContent = text;
+      ui.timer.classList.toggle("urgent", seconds <= 10 && game.phase === "running");
+      ui["timer-fill"].style.transform = `scaleX(${remaining / 60_000})`;
+    }
+
+    function stopClock() {
+      clearInterval(clock);
+      clock = 0;
+    }
+
+    function chooseChallenge(exclude) {
+      const { min, max } = tiers[ui.tier.value];
+      game.target = nextTarget(min, max, exclude);
+    }
+
+    function chooseBlitzPrompt(current) {
+      // After an initial target, alternate arithmetic with occasional fresh targets.
+      if (game.streak === 0 || game.streak % 3 === 0) {
+        game.target = nextTarget(1, 99, current);
+        game.prompt = formatter.format(game.target);
+        ui["readout-label"].textContent = "Match this number";
+        return;
+      }
+      const add = current < 2 || (current < 130 && Math.random() < .57);
+      const operand = add ? randomInt(6, 49) : randomInt(1, Math.min(current, 49));
+      game.target = current + (add ? operand : -operand);
+      game.prompt = `${add ? "+" : "−"} ${operand}`;
+      ui["readout-label"].textContent = `Start from ${formatter.format(current)}`;
+    }
+
+    function selectMode(mode) {
+      stopClock();
+      Object.assign(game, { mode, target: null, prompt: "60 s", score: 0, streak: 0, phase: "ready", deadline: 0 });
+      const isCampaign = mode === "campaign";
+      const isFree = mode === "free";
+      const isBlitz = mode === "blitz";
+      for (const button of modes) button.setAttribute("aria-pressed", button.dataset.mode === mode);
+      ui.description.textContent = descriptions[mode];
+      ui["campaign-card"].hidden = !isCampaign;
+      ui["campaign-actions"].hidden = !isCampaign;
+      ui["mode-readout"].hidden = isCampaign;
+      ui.clear.hidden = isCampaign;
+      if (isCampaign) {
+        startLevel(levelIndex);
+        return;
+      }
+      board?.setAvailablePlaces();
+      ui["readout-label"].textContent = isFree ? "Live value" : isBlitz ? "Time limit" : "Target number";
+      ui["live-indicator"].hidden = !isFree;
+      ui.tier.hidden = mode !== "challenge";
+      ui.timer.hidden = !isBlitz;
+      ui["timer-track"].hidden = !isBlitz;
+      ui.stats.hidden = isFree;
+      ui.start.hidden = !isBlitz;
+      ui.start.textContent = "Start blitz";
+      ui.feedback.textContent = "";
+      if (mode === "challenge") chooseChallenge(null);
+      board?.clear();
+      showClock(60_000);
+      showStats();
+      showPrompt();
+    }
+
+    function tick() {
+      const remaining = Math.max(0, game.deadline - performance.now());
+      if (!remaining) {
+        stopClock();
+        game.phase = "finished";
+        game.target = null;
+        game.prompt = "Time’s up";
+        ui["readout-label"].textContent = "Blitz result";
+        ui.start.textContent = "Play again";
+        ui.start.hidden = false;
+        ui.feedback.textContent = `${game.streak} solved`;
+        showPrompt();
+      }
+      showClock(remaining);
+    }
+
+    function startBlitz() {
+      if (!board || game.mode !== "blitz" || game.phase === "running") return;
+      audio.unlock();
+      stopClock();
+      board.clear();
+      Object.assign(game, { phase: "running", streak: 0, score: 0, deadline: performance.now() + 60_000 });
+      ui.start.hidden = true;
+      ui.feedback.textContent = "";
+      chooseBlitzPrompt(0);
+      showStats();
+      showPrompt();
+      tick();
+      clock = setInterval(tick, 100);
+    }
+
+    function valueChanged(value) {
+      if (game.mode === "campaign") {
+        campaignValueChanged(value);
+        return;
+      }
+      if (game.mode === "free") {
+        showPrompt();
+        return;
+      }
+      if (game.mode === "blitz") {
+        if (game.phase !== "running") return;
+        if (performance.now() >= game.deadline) {
+          tick();
+          return;
+        }
+      }
+      if (value !== game.target) return;
+
+      game.streak += 1;
+      const multiplier = Math.min(5, 1 + Math.floor((game.streak - 1) / 3));
+      const base = game.mode === "blitz" ? 10 : tiers[ui.tier.value].points;
+      game.score += base * multiplier;
+      ui.feedback.textContent = multiplier > 1 ? `+${base * multiplier} · ×${multiplier}` : `+${base}`;
+      if (game.mode === "challenge") chooseChallenge(value);
+      else chooseBlitzPrompt(value);
+      showStats();
+      showPrompt();
+    }
+
+    function clearBoard() {
+      if (!board) return;
+      audio.unlock();
+      if (game.mode === "campaign") {
+        startLevel(levelIndex);
+        return;
+      }
+      board.clear();
+      valueChanged(0);
+    }
+
+    for (const button of modes) {
+      button.addEventListener("click", () => {
+        if (button.dataset.mode !== game.mode) {
+          audio.unlock();
+          selectMode(button.dataset.mode);
+        }
+      });
+    }
+    ui.tier.addEventListener("change", () => selectMode("challenge"));
+    ui.start.addEventListener("click", startBlitz);
+    ui.clear.addEventListener("click", clearBoard);
+    ui["camera-reset"].addEventListener("click", () => board?.resetCamera());
+    window.addEventListener("keydown", event => {
+      if (event.code !== "Space" || event.altKey || event.ctrlKey || event.metaKey ||
+          event.target.closest?.("button, select, input, textarea, [contenteditable]")) return;
+      event.preventDefault();
+      if (!event.repeat) clearBoard();
+    });
+
+    const audio = (() => {
+      let muted = false;
+      let context;
+      let output;
+      let noise;
+
+      function unlock() {
+        if (muted) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!context) {
+          try {
+            context = new AudioContext();
+            output = context.createGain();
+            output.gain.value = .6;
+            output.connect(context.destination);
+            noise = context.createBuffer(1, Math.ceil(context.sampleRate * .045), context.sampleRate);
+            const samples = noise.getChannelData(0);
+            for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+          } catch {
+            return;
+          }
+        }
+        if (context.state === "suspended") context.resume().catch(() => {});
+      }
+
+      function clack(column, speed, heaven) {
+        if (muted || context?.state !== "running" || !noise) return;
+        const t = context.currentTime;
+        const strength = Math.min(1, Math.max(.15, speed / 20));
+        const pitch = 325 + column * 21 + (heaven ? 60 : 0) + strength * 125 + Math.random() * 22;
+        const wood = context.createOscillator();
+        const woodEnvelope = context.createGain();
+        wood.type = "sine";
+        wood.frequency.setValueAtTime(pitch * 1.42, t);
+        wood.frequency.exponentialRampToValueAtTime(pitch * .75, t + .033);
+        woodEnvelope.gain.setValueAtTime(.025 + strength * .045, t);
+        woodEnvelope.gain.exponentialRampToValueAtTime(.0001, t + .047);
+        wood.connect(woodEnvelope).connect(output);
+        wood.start(t);
+        wood.stop(t + .049);
+
+        const hit = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const hitEnvelope = context.createGain();
+        hit.buffer = noise;
+        filter.type = "bandpass";
+        filter.frequency.value = pitch * 4.5;
+        filter.Q.value = .85;
+        hitEnvelope.gain.setValueAtTime(.048 + strength * .12, t);
+        hitEnvelope.gain.exponentialRampToValueAtTime(.0001, t + .026);
+        hit.connect(filter).connect(hitEnvelope).connect(output);
+        hit.start(t);
+        hit.stop(t + .03);
+      }
+
+      ui.sound.addEventListener("click", () => {
+        muted = !muted;
+        ui.sound.setAttribute("aria-pressed", !muted);
+        ui["sound-text"].textContent = muted ? "Sound off" : "Sound on";
+        ui.sound.title = ui["sound-text"].textContent;
+        ui["sound-icon"].setAttribute("href", muted ? "#i-mute" : "#i-sound");
+        if (!muted) unlock();
+        if (output) output.gain.setTargetAtTime(muted ? 0 : .6, context.currentTime, .01);
+      });
+
+      return { unlock, clack };
+    })();
+
+    function woodTexture(THREE, base, seed) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const context = canvas.getContext("2d");
+      const bitmap = context.createImageData(canvas.width, canvas.height);
+      let randomState = seed;
+      const noise = () => {
+        randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+        return randomState / 4294967296;
+      };
+      const fibers = Array.from({ length: canvas.height }, () => (noise() - .5) * 18);
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const grain = y + Math.sin(x * .018 + y * .08) * 2 + Math.sin(x * .044 - y * .13) * .7;
+          const rings = Math.sin(grain * .43) * 7 + Math.sin(grain * 1.62) * 3;
+          const figure = Math.sin(x * .012 + y * .21) * Math.sin(y * .16 - x * .022) * 6;
+          const shade = rings + figure + fibers[y] + (noise() - .5) * 8;
+          const i = 4 * (y * canvas.width + x);
+          bitmap.data[i] = base[0] + shade;
+          bitmap.data[i + 1] = base[1] + shade * .84;
+          bitmap.data[i + 2] = base[2] + shade * .65;
+          bitmap.data[i + 3] = 255;
+        }
+      }
+      context.putImageData(bitmap, 0, 0);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      return texture;
+    }
+
+    function studioEnvironment(THREE) {
+      const width = 128;
+      const height = 64;
+      const data = new Uint8Array(width * height * 4);
+      for (let y = 0; y < height; y++) {
+        const v = y / height;
+        for (let x = 0; x < width; x++) {
+          const u = x / width;
+          const softbox = Math.max(0, 1 - Math.abs(u - .18) / .11) * Math.max(0, 1 - Math.abs(v - .29) / .14);
+          const strip = Math.max(0, 1 - Math.abs(u - .68) / .075) * Math.max(0, 1 - Math.abs(v - .37) / .21);
+          const i = 4 * (y * width + x);
+          const ambient = 27 + 42 * (1 - v);
+          data[i] = ambient + softbox * 175 + strip * 105;
+          data[i + 1] = ambient * .88 + softbox * 153 + strip * 117;
+          data[i + 2] = ambient * .74 + softbox * 125 + strip * 137;
+          data[i + 3] = 255;
+        }
+      }
+      const environment = new THREE.DataTexture(data, width, height);
+      environment.colorSpace = THREE.SRGBColorSpace;
+      environment.mapping = THREE.EquirectangularReflectionMapping;
+      environment.needsUpdate = true;
+      return environment;
+    }
+
+    const WIDTH = 14;
+    const COLUMN_GAP = 1.48;
+    const EARTH_TOP = .544;
+    const EARTH_STEP = .56;
+    const EARTH_TRAVEL = 1.227;
+    const HEAVEN_ACTIVE = 1.463;
+    const HEAVEN_REST = 2.411;
+    const earthActive = index => EARTH_TOP - index * EARTH_STEP;
+    const earthRest = index => earthActive(index) - EARTH_TRAVEL;
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+    function earthPosition(count, index) {
+      return index < count ? earthActive(index) : earthRest(index);
+    }
+
+    function draggedEarthPosition(count, index, selected, y) {
+      const start = earthPosition(count, index);
+      const packed = y + (selected - index) * EARTH_STEP;
+      if (index < selected) return Math.max(start, packed);
+      if (index > selected) return Math.min(start, packed);
+      return y;
+    }
+
+    function earthCountAt(count, index, y) {
+      return y >= earthActive(index) - EARTH_TRAVEL / 2
+        ? Math.max(count, index + 1)
+        : Math.min(count, index);
+    }
+
+    function makeBoard(THREE, OrbitControls) {
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-8, 8, 4, -4, .1, 60);
+      const home = new THREE.Vector3(.85, 2.3, 19);
+      camera.position.copy(home);
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.21;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      const canvas = renderer.domElement;
+      canvas.setAttribute("aria-hidden", "true");
+      ui.surface.append(canvas);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      controls.rotateSpeed = .36;
+      controls.minAzimuthAngle = -.32;
+      controls.maxAzimuthAngle = .32;
+      controls.minPolarAngle = Math.PI * .36;
+      controls.maxPolarAngle = Math.PI * .56;
+      controls.update();
+      controls.saveState();
+
+      scene.environment = studioEnvironment(THREE);
+      scene.add(new THREE.HemisphereLight(0xfff0dc, 0xc5a895, 1.45));
+      const key = new THREE.DirectionalLight(0xffe2c1, 2.25);
+      key.position.set(-3.9, 5.8, 13);
+      key.castShadow = true;
+      const shadowSize = 1024;
+      key.shadow.mapSize.set(shadowSize, shadowSize);
+      Object.assign(key.shadow.camera, { left: -9, right: 9, top: 6, bottom: -6, near: .5, far: 28 });
+      key.shadow.radius = 3;
+      key.shadow.intensity = .75;
+      key.shadow.normalBias = .022;
+      key.shadow.bias = -.00025;
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xffbd7d, .68);
+      fill.position.set(6, 2, -1.5);
+      scene.add(fill);
+      const bounce = new THREE.DirectionalLight(0xd5d9ee, .43);
+      bounce.position.set(3, -5, 5);
+      scene.add(bounce);
+
+      const frameGrain = woodTexture(THREE, [72, 45, 33], 15);
+      const beadGrain = woodTexture(THREE, [235, 210, 170], 29);
+      const wellGrain = woodTexture(THREE, [50, 37, 29], 91);
+      const walnut = new THREE.MeshStandardMaterial({
+        map: frameGrain, bumpMap: frameGrain, bumpScale: .035, roughness: .52, envMapIntensity: .38
+      });
+      const well = new THREE.MeshStandardMaterial({
+        map: wellGrain, roughness: .9, color: 0xa79b90, envMapIntensity: .12
+      });
+      const brass = new THREE.MeshStandardMaterial({ color: 0xba9256, metalness: .71, roughness: .43, envMapIntensity: 1.2 });
+      const darkBrass = new THREE.MeshStandardMaterial({ color: 0x7b5530, metalness: .64, roughness: .52 });
+      const ivory = new THREE.MeshStandardMaterial({ color: 0xfaf0dc, roughness: .5, emissive: 0x5c4931, emissiveIntensity: .22 });
+      const seam = new THREE.MeshStandardMaterial({ color: 0x291b14, roughness: .9 });
+      const group = new THREE.Group();
+      scene.add(group);
+
+      function mesh(geometry, material, x, y, z, shadow = true) {
+        const part = new THREE.Mesh(geometry, material);
+        part.position.set(x, y, z);
+        part.castShadow = shadow;
+        part.receiveShadow = true;
+        group.add(part);
+        return part;
+      }
+
+      function bevelBox(width, height, depth, bevel) {
+        const halfW = width / 2 - bevel;
+        const halfH = height / 2 - bevel;
+        const outline = new THREE.Shape();
+        outline.moveTo(-halfW, -halfH);
+        outline.lineTo(halfW, -halfH);
+        outline.lineTo(halfW, halfH);
+        outline.lineTo(-halfW, halfH);
+        outline.closePath();
+        const geometry = new THREE.ExtrudeGeometry(outline, {
+          depth: depth - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, steps: 1
+        });
+        geometry.translate(0, 0, -depth / 2 + bevel);
+        geometry.clearGroups();
+        const positions = geometry.attributes.position;
+        const normals = geometry.attributes.normal;
+        const uv = geometry.attributes.uv;
+        for (let i = 0; i < positions.count; i++) {
+          const x = positions.getX(i);
+          const y = positions.getY(i);
+          const z = positions.getZ(i);
+          const face = Math.abs(normals.getZ(i)) > .6;
+          const end = Math.abs(normals.getX(i)) > .6;
+          uv.setXY(i, end ? (z + depth / 2) / depth : x / width + .5, face || end ? y / height + .5 : z / depth + .5);
+        }
+        return geometry;
+      }
+
+      // The shallow inset catches contact shadows behind the moving hardware.
+      mesh(bevelBox(13.5, 5.66, .19, .065), well, 0, 0, -.56, false);
+      const rail = bevelBox(WIDTH, .43, .92, .092);
+      mesh(rail, walnut, 0, 2.914, -.025);
+      mesh(rail, walnut, 0, -2.914, -.025);
+      const side = bevelBox(5.63, .46, .91, .078);
+      for (const x of [-6.766, 6.766]) {
+        mesh(side, walnut, x, 0, -.025).rotation.z = Math.PI / 2;
+      }
+      mesh(bevelBox(13.14, .335, .96, .07), walnut, 0, .987, -.02);
+      const inlay = new THREE.BoxGeometry(13.52, .013, .009);
+      for (const y of [-2.997, 2.997]) mesh(inlay, seam, 0, y, .438, false);
+
+      const screwGeometry = new THREE.CylinderGeometry(.054, .054, .026, 14);
+      const slotGeometry = new THREE.BoxGeometry(.061, .009, .003);
+      for (const x of [-6.734, 6.734]) {
+        for (const y of [-2.914, 2.914]) {
+          mesh(screwGeometry, darkBrass, x, y, .445, false).rotation.x = Math.PI / 2;
+          mesh(slotGeometry, seam, x, y, .459, false).rotation.z = x > 0 ? -.5 : .5;
+        }
+      }
+
+      const rodHardware = new THREE.InstancedMesh(new THREE.CylinderGeometry(.069, .069, 5.55, 16), brass, 9);
+      const collars = new THREE.InstancedMesh(new THREE.CylinderGeometry(.101, .114, .072, 16), darkBrass, 18);
+      const markers = new THREE.InstancedMesh(new THREE.SphereGeometry(.051, 13, 8), ivory, 3);
+      rodHardware.castShadow = true;
+      rodHardware.receiveShadow = true;
+      collars.receiveShadow = true;
+      markers.receiveShadow = true;
+      group.add(rodHardware, collars, markers);
+      const beadGeometry = new THREE.LatheGeometry([
+        [.087, -.259], [.13, -.275], [.229, -.275], [.274, -.246], [.55, -.056],
+        [.583, -.027], [.593, 0], [.583, .027], [.55, .056], [.274, .246],
+        [.229, .275], [.13, .275], [.087, .259], [.087, -.259]
+      ].map(point => new THREE.Vector2(...point)), 32);
+      const beadMaterial = new THREE.MeshStandardMaterial({
+        map: beadGrain, bumpMap: beadGrain, bumpScale: .019, roughness: .34, envMapIntensity: .72
+      });
+      const instances = new THREE.InstancedMesh(beadGeometry, beadMaterial, 45);
+      instances.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      instances.castShadow = true;
+      instances.receiveShadow = true;
+      instances.frustumCulled = false;
+      group.add(instances);
+      const rods = [];
+      const beads = [];
+      const transform = new THREE.Object3D();
+      const highlight = new THREE.Color(0xffefd6);
+      const lightWood = [0xc88845, 0xd39a55, 0xcc8b49, 0xd39754, 0xd9a060];
+      const darkWood = [0xa4613b, 0xb87849, 0xaa6841, 0xb47a4e, 0xad7046, 0xa56137];
+      const placeNames = ["100M", "10M", "1M", "100K", "10K", "1K", "100", "10", "1"];
+      const placeLabels = [];
+      const position = new THREE.Vector3();
+
+      function writeMatrix(bead) {
+        transform.position.set(bead.rod.x, bead.y, 0);
+        transform.rotation.set(0, bead.rotation, 0);
+        transform.updateMatrix();
+        instances.setMatrixAt(bead.id, transform.matrix);
+      }
+
+      function addBead(rod, index) {
+        const heaven = index < 0;
+        const y = heaven ? HEAVEN_REST : earthRest(index);
+        const palette = heaven ? lightWood : darkWood;
+        const color = new THREE.Color(palette[(rod.column * 11 + (index + 1) * 7) % palette.length]);
+        const bead = {
+          id: beads.length, rod, index, heaven, y, target: y, delay: 0,
+          rotation: rod.column * 1.32 + index * 1.6, color, impact: 0
+        };
+        beads.push(bead);
+        writeMatrix(bead);
+        instances.setColorAt(bead.id, color);
+        return bead;
+      }
+
+      const hardwareMatrix = new THREE.Matrix4();
+      for (let column = 0; column < 9; column++) {
+        const x = (column - 4) * COLUMN_GAP;
+        const rod = { column, x, heaven: false, count: 0, earth: [] };
+        rods.push(rod);
+        rodHardware.setMatrixAt(column, hardwareMatrix.makeTranslation(x, 0, 0));
+        collars.setMatrixAt(column * 2, hardwareMatrix.makeTranslation(x, -2.675, 0));
+        collars.setMatrixAt(column * 2 + 1, hardwareMatrix.makeTranslation(x, 2.675, 0));
+        if (column % 3 === 2) {
+          hardwareMatrix.makeScale(1, 1, .38).setPosition(x, .987, .458);
+          markers.setMatrixAt(Math.floor(column / 3), hardwareMatrix);
+        }
+        rod.upper = addBead(rod, -1);
+        for (let index = 0; index < 4; index++) rod.earth.push(addBead(rod, index));
+        const label = document.createElement("span");
+        label.className = column % 3 === 2 ? "place group" : "place";
+        label.textContent = placeNames[column];
+        ui.places.append(label);
+        placeLabels.push(label);
+      }
+      instances.instanceMatrix.needsUpdate = true;
+      instances.instanceColor.needsUpdate = true;
+      // Instance bounds include the full travel path, even after the first raycast.
+      instances.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 7.5);
+
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const normal = new THREE.Vector3();
+      const dragPlane = new THREE.Plane();
+      const dragPoint = new THREE.Vector3();
+      const tint = new THREE.Color();
+      const impacts = new Float32Array(9);
+      const impactHeaven = new Array(9);
+      let viewportWidth = 1;
+      let viewportHeight = 1;
+      let frame = 0;
+      let lastFrame = 0;
+      let layoutDirty = true;
+      let shadowDirty = true;
+      let hovered;
+      let grab;
+      let orbiting = false;
+      let selectedRod = 8;
+      let contextLost = false;
+
+      function requestFrame() {
+        if (!frame && !contextLost) frame = requestAnimationFrame(draw);
+      }
+
+      function layoutPlaces() {
+        camera.updateMatrixWorld();
+        for (const rod of rods) {
+          position.set(rod.x, -3.25, .35).project(camera);
+          const x = (position.x * .5 + .5) * viewportWidth;
+          const y = Math.min((.5 - position.y * .5) * viewportHeight, viewportHeight - 26);
+          placeLabels[rod.column].style.transform = "translate3d(" + x + "px," + y + "px,0) translateX(-50%)";
+        }
+      }
+
+      function draw(now) {
+        frame = 0;
+        const seconds = lastFrame ? Math.min(.034, (now - lastFrame) / 1000) : 1 / 60;
+        const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-59 * seconds);
+        let moving = false;
+        let matrixDirty = false;
+        impacts.fill(0);
+
+        for (const bead of beads) {
+          if (bead.y === bead.target) continue;
+          if (now < bead.delay) {
+            moving = true;
+            continue;
+          }
+          const next = THREE.MathUtils.lerp(bead.y, bead.target, blend);
+          if (Math.abs(next - bead.target) < .012) {
+            bead.y = bead.target;
+            if (bead.impact > impacts[bead.rod.column]) {
+              impacts[bead.rod.column] = bead.impact;
+              impactHeaven[bead.rod.column] = bead.heaven;
+            }
+            bead.impact = 0;
+          } else {
+            bead.y = next;
+            moving = true;
+          }
+          writeMatrix(bead);
+          matrixDirty = true;
+        }
+        for (let column = 0; column < impacts.length; column++) {
+          if (impacts[column]) audio.clack(column, impacts[column], impactHeaven[column]);
+        }
+        if (matrixDirty) instances.instanceMatrix.needsUpdate = true;
+        if (matrixDirty || shadowDirty) renderer.shadowMap.needsUpdate = true;
+        if (layoutDirty) layoutPlaces();
+        layoutDirty = false;
+        shadowDirty = false;
+        renderer.render(scene, camera);
+        lastFrame = moving ? now : 0;
+        if (moving) requestFrame();
+      }
+
+      let pixelRatio;
+      function resize() {
+        const width = Math.max(1, ui.surface.clientWidth);
+        const height = Math.max(1, ui.surface.clientHeight);
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        if (ratio !== pixelRatio) {
+          renderer.setPixelRatio(ratio);
+          pixelRatio = ratio;
+        }
+        viewportWidth = width;
+        viewportHeight = height;
+        renderer.setSize(width, height, false);
+        const aspect = width / height;
+        const halfHeight = Math.max(3.82, (width < 550 ? 7.29 : 8.1) / aspect);
+        camera.left = -halfHeight * aspect;
+        camera.right = halfHeight * aspect;
+        camera.top = halfHeight;
+        camera.bottom = -halfHeight;
+        camera.updateProjectionMatrix();
+        layoutDirty = true;
+        requestFrame();
+      }
+
+      controls.addEventListener("change", () => {
+        layoutDirty = true;
+        requestFrame();
+      });
+      controls.addEventListener("start", () => {
+        orbiting = true;
+        hover(null);
+      });
+      controls.addEventListener("end", () => { orbiting = false; });
+
+      function value() {
+        let total = 0;
+        for (const rod of rods) total = total * 10 + (rod.heaven ? 5 : 0) + rod.count;
+        return total;
+      }
+
+      function aim(bead, y, delay = 0, impact = true) {
+        bead.target = y;
+        bead.delay = delay;
+        const distance = Math.abs(y - bead.y);
+        bead.impact = impact && distance > .035 ? Math.max(3, distance * 30) : 0;
+      }
+
+      function settle(rod, delay = 0, sound = true) {
+        aim(rod.upper, rod.heaven ? HEAVEN_ACTIVE : HEAVEN_REST, delay, sound);
+        for (const bead of rod.earth) aim(bead, earthPosition(rod.count, bead.index), delay, sound);
+        requestFrame();
+      }
+
+      function clear() {
+        if (grab) releaseGrab(null, true);
+        hover(null);
+        const now = performance.now();
+        for (const rod of rods) {
+          rod.heaven = false;
+          rod.count = 0;
+          const delay = reducedMotion.matches ? 0 : now + rod.column * 22;
+          settle(rod, delay);
+        }
+        focusRod();
+      }
+
+      function setValue(number) {
+        if (grab) releaseGrab(null, true);
+        hover(null);
+        for (let column = rods.length - 1; column >= 0; column--) {
+          const digit = number % 10;
+          const rod = rods[column];
+          rod.heaven = digit >= 5;
+          rod.count = digit % 5;
+          number = Math.floor(number / 10);
+          settle(rod, 0, false);
+        }
+        focusRod();
+      }
+
+      function setRay(event) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.set((event.clientX - rect.left) * 2 / rect.width - 1, 1 - (event.clientY - rect.top) * 2 / rect.height);
+        camera.updateMatrixWorld();
+        raycaster.setFromCamera(pointer, camera);
+      }
+
+      function pick(event) {
+        setRay(event);
+        const hit = raycaster.intersectObject(instances, false)[0];
+        return hit ? beads[hit.instanceId] : null;
+      }
+
+      function hover(bead) {
+        if (hovered === bead) return;
+        if (hovered) instances.setColorAt(hovered.id, hovered.color);
+        hovered = bead;
+        if (bead) instances.setColorAt(bead.id, tint.copy(bead.color).lerp(highlight, .28));
+        canvas.style.cursor = bead ? "ns-resize" : "";
+        instances.instanceColor.needsUpdate = true;
+        requestFrame();
+      }
+
+      function pointerDown(event) {
+        if (event.button !== 0 || orbiting) return;
+        if (grab) {
+          event.stopImmediatePropagation();
+          return;
+        }
+        const bead = pick(event);
+        if (!bead) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!allowChange(bead.rod.column)) return;
+        audio.unlock();
+        controls.enabled = false;
+        canvas.setPointerCapture(event.pointerId);
+        hover(bead);
+        camera.getWorldDirection(normal);
+        normal.y = 0;
+        normal.normalize();
+        dragPlane.setFromNormalAndCoplanarPoint(normal, dragPoint.set(bead.rod.x, 0, 0));
+        raycaster.ray.intersectPlane(dragPlane, dragPoint);
+        grab = {
+          id: event.pointerId, bead, startX: event.clientX, startY: event.clientY, startAxis: dragPoint.y,
+          startBeadY: bead.y, y: bead.y, lastTime: event.timeStamp, moved: false, stop: null
+        };
+      }
+
+      function placeDuringDrag(bead, y) {
+        bead.target = bead.y = y;
+        bead.impact = 0;
+        bead.delay = 0;
+        writeMatrix(bead);
+      }
+
+      function drag(event) {
+        const active = grab;
+        if (!active.moved && Math.hypot(event.clientX - active.startX, event.clientY - active.startY) < 4) return;
+        active.moved = true;
+        setRay(event);
+        if (!raycaster.ray.intersectPlane(dragPlane, dragPoint)) return;
+
+        const { bead } = active;
+        const min = bead.heaven ? HEAVEN_ACTIVE : earthRest(bead.index);
+        const max = bead.heaven ? HEAVEN_REST : earthActive(bead.index);
+        const y = clamp(active.startBeadY + dragPoint.y - active.startAxis, min, max);
+        const speed = Math.abs(y - active.y) / Math.max(.008, (event.timeStamp - active.lastTime) / 1000);
+        const stop = y === min ? min : y === max ? max : null;
+        if (stop !== null && stop !== active.stop && speed > .12) audio.clack(bead.rod.column, speed, bead.heaven);
+        active.y = y;
+        active.lastTime = event.timeStamp;
+        active.stop = stop;
+
+        if (bead.heaven) placeDuringDrag(bead, y);
+        else {
+          for (const lower of bead.rod.earth) {
+            placeDuringDrag(lower, draggedEarthPosition(bead.rod.count, lower.index, bead.index, y));
+          }
+        }
+        instances.instanceMatrix.needsUpdate = true;
+        shadowDirty = true;
+        requestFrame();
+      }
+
+      function pointerMove(event) {
+        if (grab) {
+          if (event.pointerId === grab.id) drag(event);
+          return;
+        }
+        if (!orbiting && event.pointerType !== "touch") hover(pick(event));
+      }
+
+      function releaseGrab(event, cancelled = false) {
+        if (!grab || (event && event.pointerId !== grab.id)) return;
+        const active = grab;
+        const { bead, id, moved } = active;
+        const { rod } = bead;
+        grab = null;
+        if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+        controls.enabled = true;
+
+        if (!cancelled) {
+          if (moved) {
+            if (bead.heaven) rod.heaven = active.y <= (HEAVEN_ACTIVE + HEAVEN_REST) / 2;
+            else rod.count = earthCountAt(rod.count, bead.index, active.y);
+          } else if (bead.heaven) {
+            rod.heaven = !rod.heaven;
+          } else {
+            rod.count = bead.index < rod.count ? bead.index : bead.index + 1;
+          }
+        }
+        settle(rod);
+        hover(!cancelled && event?.pointerType !== "touch" && event ? pick(event) : null);
+        if (!cancelled) valueChanged(value());
+      }
+
+      function focusRod() {
+        const focused = ui.surface.matches(":focus-visible");
+        for (const rod of rods) placeLabels[rod.column].classList.toggle("focused", focused && rod.column === selectedRod);
+        const digit = rods[selectedRod].count + (rods[selectedRod].heaven ? 5 : 0);
+        const name = "Soroban beads, " + formatter.format(10 ** (8 - selectedRod)) + " place";
+        ui.surface.setAttribute("aria-label", game.mode === "free" ? name + ", digit " + digit : name);
+      }
+
+      ui.surface.addEventListener("focus", focusRod);
+      ui.surface.addEventListener("blur", focusRod);
+      ui.surface.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || grab) return;
+        if (event.key === "Enter" && game.mode === "campaign") {
+          event.preventDefault();
+          checkLevel();
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          selectedRod = clamp(selectedRod + (event.key === "ArrowLeft" ? -1 : 1), 0, 8);
+        } else if (/^[0-9]$/.test(event.key)) {
+          if (!allowChange(selectedRod)) return;
+          audio.unlock();
+          const digit = Number(event.key);
+          const rod = rods[selectedRod];
+          rod.heaven = digit >= 5;
+          rod.count = digit % 5;
+          settle(rod);
+          valueChanged(value());
+        } else return;
+        focusRod();
+      });
+
+      canvas.addEventListener("pointerdown", pointerDown, { capture: true });
+      canvas.addEventListener("pointermove", pointerMove);
+      canvas.addEventListener("pointerup", event => {
+        if (grab?.id === event.pointerId) {
+          if (grab.moved) drag(event);
+          releaseGrab(event);
+        }
+      });
+      canvas.addEventListener("pointercancel", event => releaseGrab(event, true));
+      canvas.addEventListener("lostpointercapture", event => releaseGrab(event, true));
+      canvas.addEventListener("pointerleave", () => { if (!grab) hover(null); });
+      canvas.addEventListener("webglcontextlost", event => {
+        event.preventDefault();
+        contextLost = true;
+        cancelAnimationFrame(frame);
+        frame = 0;
+        ui["stage-message"].textContent = "Graphics connection interrupted. Waiting for WebGL…";
+        ui["stage-message"].hidden = false;
+      });
+      canvas.addEventListener("webglcontextrestored", () => {
+        contextLost = false;
+        shadowDirty = true;
+        ui["stage-message"].hidden = true;
+        requestFrame();
+      });
+      new ResizeObserver(resize).observe(ui.surface);
+      window.addEventListener("resize", resize);
+      resize();
+
+      return {
+        value,
+        clear,
+        setValue,
+        setAvailablePlaces(columns) {
+          for (const rod of rods) {
+            placeLabels[rod.column].classList.toggle("locked", Boolean(columns && !columns.includes(8 - rod.column)));
+          }
+        },
+        resetCamera() {
+          if (grab) releaseGrab(null, true);
+          controls.reset();
+          layoutDirty = true;
+          requestFrame();
+        }
+      };
+    }
+
+    async function initialize() {
+      try {
+        const [THREE, { OrbitControls }] = await Promise.all([
+          import("three"),
+          import("three/addons/controls/OrbitControls.js")
+        ]);
+        try {
+          board = makeBoard(THREE, OrbitControls);
+        } catch (error) {
+          console.error(error);
+          ui["stage-message"].textContent = "The 3D abacus needs WebGL 2.\nEnable hardware acceleration or try another browser.";
+          return;
+        }
+        ui["stage-message"].hidden = true;
+        ui.places.hidden = false;
+        ui.clear.disabled = false;
+        ui.start.disabled = false;
+        ui["camera-reset"].disabled = false;
+        if (game.mode === "campaign") {
+          board.setValue(attempt.value);
+          showLevel();
+        }
+      } catch (error) {
+        console.error(error);
+        ui["stage-message"].textContent = "Three.js could not load.\nCheck your internet connection and reload.";
+      }
+    }
+
+    cacheActivePlayer();
+    levelIndex = firstOpenLevel();
+    selectMode("campaign");
+    initialize();
+    if (Object.keys(progress).length) void syncActivePlayer(true);
+  </script>
+</body>
+</html>
