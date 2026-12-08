@@ -6,6 +6,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.12",
     "@vercel/blob": "2.9.0"
   }
 }

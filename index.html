@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#13110f">
   <title>Viper Abacus</title>
-  <meta name="description" content="Learn the Japanese abacus and solve strategic bead puzzles across five chapters.">
+  <meta name="description" content="Learn the Japanese abacus and solve 50 strategic bead puzzles across six chapters.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2332271b'/%3E%3Cg fill='none' stroke='%23e9b777' stroke-width='1.35'%3E%3Crect x='4' y='5' width='16' height='14' rx='2'/%3E%3Cpath d='M4 10h16M9 5v14m6-14v14m-8-5h4m2 2h4'/%3E%3C/g%3E%3C/svg%3E">
   <style>
     :root {
@@ -485,13 +485,14 @@
       <h2 id="player-title">Player code</h2>
       <form method="dialog"><button class="utility" type="submit">Close</button></form>
     </div>
-    <p class="dialog-copy">Keep this code to resume your campaign. Anyone with the code can open this save.</p>
+    <p class="dialog-copy">Keep your player code private. Use Copy progress to move a save to another version of the game.</p>
     <output class="player-code" id="player-code"></output>
     <button class="utility" type="button" id="player-copy">Copy code</button>
+    <button class="utility" type="button" id="player-transfer">Copy progress</button>
     <button class="utility" type="button" id="player-new">New player</button>
     <form class="player-form" id="player-form">
-      <label for="player-input">Load a player code</label>
-      <input id="player-input" required placeholder="SBN-XXXXXX-XXXXXX-XXXXXX-XXXXXX" maxlength="35" autocomplete="off" spellcheck="false">
+      <label for="player-input">Load a player or transfer code</label>
+      <input id="player-input" required placeholder="Paste your code" maxlength="1200" autocomplete="off" spellcheck="false">
       <button class="utility" type="submit" id="player-load">Load progress</button>
     </form>
     <p class="player-status" id="player-status" role="status"></p>
@@ -562,7 +563,55 @@
         ["Three-digit relay", 372, [["+ 33", 405], ["− 45", 360], ["× 2", 720]]],
         ["Past one thousand", 999, [["+ 1", 1000], ["− 125", 875], ["× 2", 1750]]],
         ["The final relay", 1440, [["÷ 6", 240], ["+ 19", 259], ["× 2", 518], ["− 68", 450]]]
-      ].map(([name, start, steps]) => ({ name, start, steps })) }
+      ].map(([name, start, steps]) => ({ name, start, steps })) },
+      { title: "Mastery", levels: [
+        {
+          name: "Carry through four nines", start: 99_995, goal: 100_048, limit: 9,
+          clue: "Add 53 to 99,995. Plan which bead groups must change before you move."
+        },
+        {
+          name: "The divisible mirror", start: 448_282, goal: 842_248, limit: 8,
+          clue: "Build a six-digit palindrome that starts with 8, uses 2, 4, and 8 twice each, and is divisible by 8."
+        },
+        { name: "The tight reversal", start: 654_321, goal: 123_456, limit: 8 },
+        {
+          name: "The smallest arrangement", start: 150_423, goal: 104_352, limit: 6,
+          clue: "Use each digit from 0 through 5 once to make the smallest six-digit multiple of 8."
+        },
+        {
+          name: "Across a million", start: 987_654, limit: 26,
+          steps: [["+ 12,345", 999_999], ["+ 1", 1_000_000], ["− 876,543", 123_457]]
+        },
+        {
+          name: "The alternating test", start: 2_727_272, goal: 7_272_727, limit: 7,
+          clue: "Build a seven-digit palindrome with alternating 2s and 7s that is divisible by 11."
+        },
+        {
+          name: "Every rod matters", start: 583_204_769, goal: 416_795_230, limit: 16,
+          clue: "Start from 583,204,769. On each rod, set the digit that adds to 9 with the original digit."
+        },
+        {
+          name: "The quotient relay", start: 8_888_889, limit: 48,
+          steps: [["× 9", 80_000_001], ["− 2", 79_999_999], ["+ 1", 80_000_000], ["÷ 8", 10_000_000]]
+        },
+        {
+          name: "Eight-digit mirror", start: 83_611_638, goal: 86_133_168, limit: 8,
+          clue: "Find the eight-digit palindrome divisible by 16 that uses 1, 3, 6, and 8 twice each."
+        },
+        {
+          name: "Break nine places", start: 172_839_405, limit: 27,
+          steps: [["+ 300,000,000", 472_839_405], ["+ 3", 472_839_408], ["÷ 4", 118_209_852], ["− 18,209,853", 99_999_999]]
+        },
+        {
+          name: "The nine-digit ceiling", start: 987_654_321, goal: 918_764_352, limit: 8,
+          clue: "Use each digit from 1 through 9 once. Keep 9 immediately to the left of 1. Find the largest multiple of 16."
+        },
+        {
+          name: "Viper Grandmaster", start: 123_456_789, limit: 77,
+          steps: [["× 3", 370_370_367], ["+ 629,629,632", 999_999_999], ["÷ 9", 111_111_111],
+            ["− 12,345,679", 98_765_432], ["× 7", 691_358_024], ["+ 8,641,976", 700_000_000]]
+        }
+      ] }
     ];
     const levels = chapters.flatMap((chapter, chapterIndex) => chapter.levels.map((level, position) => ({
       ...level, chapterIndex, tutorial: chapterIndex === 0, position, chapter: chapter.title, chapterSize: chapter.levels.length
@@ -603,6 +652,20 @@
         }
       }
       return merged;
+    }
+
+    function readTransfer(text) {
+      const match = /^SBN1\.([0-9A-F]{24})\.([A-Za-z0-9_-]{2,1100})$/.exec(text);
+      if (!match) return null;
+      try {
+        const record = JSON.parse(atob(match[2].replace(/-/g, "+").replace(/_/g, "/")));
+        if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+        const clean = mergeProgress(record);
+        if (Object.keys(clean).length !== Object.keys(record).length) return null;
+        return { code: match[1], progress: clean };
+      } catch {
+        return null;
+      }
     }
 
     function cachedProgress(code) {
@@ -690,7 +753,8 @@
     function showCampaignProgress() {
       const count = Object.keys(progress).length;
       ui["campaign-progress"].style.width = (100 * count / levels.length) + "%";
-      ui["map-progress"].textContent = count + " of " + levels.length + " levels complete. Finish a level to unlock the next.";
+      const next = count === levels.length ? "Replay any level to improve your best move count." : "Finish a level to unlock the next.";
+      ui["map-progress"].textContent = count + " of " + levels.length + " levels complete. " + next;
     }
 
     function renderLevelMap() {
@@ -759,7 +823,7 @@
         const from = attempt.step === 0 ? level.start : level.steps[attempt.step - 1][1];
         return "Step " + (attempt.step + 1) + " of " + level.steps.length + ". Apply " + operation.trim() + " to " + formatter.format(from) + ".";
       }
-      if (level.limit) {
+      if (level.limit && !level.clue) {
         return "Make " + formatter.format(level.goal) + " from " + formatter.format(level.start) + " in " + level.limit + " moves or fewer. Each changed bead group counts as one move.";
       }
       return level.clue;
@@ -834,10 +898,22 @@
         return;
       }
       if (attempt.value !== levelGoal(level)) {
-        ui["level-feedback"].textContent = level.limit ? "Keep aiming for " + formatter.format(level.goal) + "." : "Check the clue and try again.";
+        ui["level-feedback"].textContent = level.limit && !level.clue && !level.steps
+          ? "Keep aiming for " + formatter.format(level.goal) + "."
+          : "Check the clue and try again.";
         return;
       }
       if (level.steps && attempt.step + 1 < level.steps.length) {
+        if (level.limit) {
+          let minimumRemaining = 0;
+          for (let step = attempt.step + 1; step < level.steps.length; step++) {
+            minimumRemaining += moveCost(level.steps[step - 1][1], level.steps[step][1]);
+          }
+          if (attempt.moves + minimumRemaining > level.limit) {
+            ui["level-feedback"].textContent = "Undo extra moves before advancing.";
+            return;
+          }
+        }
         attempt.step++;
         attempt.history.length = 0;
         showLevel();
@@ -894,11 +970,32 @@
       if (copied && synced) renderPlayerStatus("Code copied. Cloud save is ready.");
       else if (!copied) renderPlayerStatus("Select the code above to copy it. " + syncMessage);
     });
+    ui["player-transfer"].addEventListener("click", async () => {
+      const encoded = btoa(JSON.stringify(progress)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const transfer = "SBN1." + playerCode + "." + encoded;
+      try {
+        await navigator.clipboard.writeText(transfer);
+        renderPlayerStatus("Transfer code copied. Paste it into Player code on the other site.");
+      } catch {
+        ui["player-input"].value = transfer;
+        ui["player-input"].focus();
+        ui["player-input"].select();
+        renderPlayerStatus("Copy the selected transfer code to move your progress.");
+      }
+    });
     ui["player-form"].addEventListener("submit", async event => {
       event.preventDefault();
-      const code = parseCode(ui["player-input"].value);
+      const text = ui["player-input"].value.trim();
+      const transfer = readTransfer(text);
+      if (transfer) {
+        switchPlayer(transfer.code, transfer.progress);
+        renderPlayerStatus("Progress imported.");
+        if (["http:", "https:"].includes(location.protocol)) void syncActivePlayer();
+        return;
+      }
+      const code = parseCode(text);
       if (!code) {
-        renderPlayerStatus("Enter a valid SBN player code.");
+        renderPlayerStatus("Enter a valid player or transfer code.");
         return;
       }
       const local = cachedProgress(code);
